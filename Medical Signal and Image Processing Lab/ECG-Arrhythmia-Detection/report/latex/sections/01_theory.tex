@@ -1,0 +1,32 @@
+\section{Theoretical and Method Basis}
+
+\subsection{Main components of the electrocardiogram signal}
+
+The ECG signal displays the potential difference of the body surface as a result of the electrical activity of the heart muscle. The P wave is mainly related to atrial depolarization, the QRS complex to ventricular depolarization, and the T wave to ventricular repolarization. The R peak is narrow and usually large, which facilitates beat detection. Nevertheless, in severe ventricular rhythms the shape and the order of these components change, and detecting the usual R wave becomes difficult. The lab statement stresses the role of the waveform features and of the frequency pattern for identifying abnormal rhythms.
+
+\subsection{Noise sources and filtering}
+
+Baseline wander and electrode movement can create slow components, whereas muscle activity and mains power interference mainly lie at high frequencies. Of course, there is no exact separating boundary between noise and useful signal. The Butterworth band-pass filter has a uniform response in the passband and was converted into second-order sections (SOS) for a stable implementation. In the offline forward--backward filtering, \texttt{sosfiltfilt} was used; this removes the phase delay, but the amplitude response becomes equal to $|H(f)|^{2}$. This offline method must not be considered identical, without change, to an online filter.
+
+\subsection{Estimating the power spectral density}
+
+In Welch's method, the recording is divided into overlapping segments, a Hann window is applied to each segment, and the periodograms are averaged. If $P(f)$ is the power spectral density, the power of the interval $[a,b]$ and the relative power are reported as follows:
+\begin{equation}
+B_{a:b}=\int_{a}^{b}P(f)\,\mathrm{d}f,\qquad
+R_{a:b}=\frac{B_{a:b}}{B_{0.5:40}}.
+\end{equation}
+In the code, the integral was computed by the trapezoidal rule with interpolation at the two limits. The relative power is less sensitive to a change of the fixed gain of the amplitude than the absolute power, but it does not necessarily compensate for in-band noise or for physiological differences.
+
+\subsection{Arrhythmias examined and evaluation criteria}
+
+In this report, N is normal rhythm, VFIB is ventricular fibrillation, VT is ventricular tachycardia, VFL is ventricular flutter, NOISE is noise, and Mixed is a window that crosses a boundary. The other labels are also kept, without automatic merging into the two main classes. In the two-class evaluation, VFIB is taken as positive and N as negative, and the entries of the confusion matrix and the criteria are as follows:
+\begin{equation}
+C=\begin{bmatrix}TN & FP\\ FN & TP\end{bmatrix},\qquad
+\mathrm{Acc}=\frac{TP+TN}{TP+TN+FP+FN},
+\end{equation}
+\begin{equation}
+\mathrm{Sens}=\frac{TP}{TP+FN},\qquad
+\mathrm{Spec}=\frac{TN}{TN+FP},\qquad
+\mathrm{BA}=\frac{\mathrm{Sens}+\mathrm{Spec}}{2}.
+\end{equation}
+When a class is not present in a record, a criterion whose denominator is zero is not defined; an empty cell in the output tables does not mean zero performance.

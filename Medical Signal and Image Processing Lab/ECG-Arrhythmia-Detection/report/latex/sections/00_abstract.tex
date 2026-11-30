@@ -1,0 +1,30 @@
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+In this experiment, two complementary problems on the electrocardiogram signal were examined: removing noise components by designing a band-pass filter, and the automatic detection of ventricular fibrillation (VFIB) rhythm using frequency and temporal features. In the first part, on the data \texttt{normal.mat} with a sampling rate of 250~Hz, the Welch power spectral density was estimated and a Butterworth filter with the band 0.5--40~Hz was designed. In the noisy segment, the power of the frequencies above 40~Hz was reduced by about 98.99\% and the power below 0.5~Hz by about 97.29\%; these figures are not equivalent to a direct improvement of the signal-to-noise ratio.
+
+In the second part, ten five-minute recordings were divided into 590 ten-second windows with 50\% overlap. After computing eight frequency features and seven morphological features, single-threshold detectors were designed and compared on the records \texttt{n\_422} and \texttt{n\_424}. The final rule, based on the power ratio of 3--10~Hz to 0.5--40~Hz with a threshold of 0.570473, gave completely correct answers on the two development records, but on the independent record \texttt{n\_426} it had an accuracy of 71.93\% and a sensitivity of 56.76\%. The results confirm the necessity of separating the training performance from the generalization between patients, and of reporting the non-target rhythms separately.
+
+\subsection*{Aim and Data of the Experiment}
+
+The aim of the first part is to preserve the useful ECG components and to reduce baseline and high-frequency noise. The aim of the second part is to examine the difference between normal rhythm and ventricular fibrillation and to build an alarm rule that can be verified on other records. The data were taken from the package provided with the lab manual, and no new recording was performed.
+
+\begin{table}[H]
+\centering
+\caption{The main files and dimensions of the examined data.}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Part and data} & \textbf{Dimensions / count} & \textbf{Sampling rate}\\
+\midrule
+Part 1: \texttt{normal.mat} & $2\times75100$; about 300.4 s & 250 Hz\\
+Part 2: ten files \texttt{n\_*.mat} & 75000 samples each; 300 s & 250 Hz\\
+Analysis windows & 59 windows per record; 590 in total & 250 Hz\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Note on units:} In the first part, the amplitude axis is based on the voltage at the output of the amplifier; in the second part, in the absence of a specific calibration factor, the amplitude is reported in ADC counts. Converting between these units is not permissible without stating the gain of the recording.
+
+\bigskip
+\tableofcontents
+\clearpage

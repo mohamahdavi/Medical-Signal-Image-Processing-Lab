@@ -1,0 +1,30 @@
+\section{Discussion, Limitations and Conclusion}
+
+\subsection{Methodological discussion}
+
+In filtering, the index of the reduction of out-of-band power and the observation of the morphology must be interpreted together. The 98.99\% reduction of the power above 40~Hz in the noisy segment shows that the filter strongly attenuates the high-frequency components, but a definite distinction of noise from the useful signal is not possible because of the spectral overlap. The use of the forward--backward method is suitable for offline analysis; for an online implementation, the effect of the phase and the delay of the causal filter must be examined again.
+
+In the diagnosis part, the choice of a feature based on the training performance can lead to an apparently complete separability of the windows in the same patient. A clear example is the amplitude features which, in spite of a high training accuracy, lose strongly as soon as they are transferred to another patient. The 3--10~Hz power ratio was more stable on the two development records; nevertheless, the independent test \texttt{n\_426} shows that even the relative feature is not general and immune to the difference between the rhythms. The Mixed windows and the VT/VFL/BI/NOISE rhythms were set aside from the main evaluation but were not removed from the report of the behavior of the system, because separating them prevents the misinterpretation of an alarm as a clinical diagnosis.
+
+\subsection{Limitations and reproducibility}
+
+\begin{itemize}
+\item The 100\% accuracy of the two records \texttt{n\_422} and \texttt{n\_424} is the result of the development and of the threshold selection, and is not counted as an independent test.
+\item Consecutive windows have 50\% overlap; 590 windows therefore does not mean 590 independent observations.
+\item The reference labels were read from the existing annotation and are sensitive to annotation errors and to a change of the window definition.
+\item The event-based performance, the detection delay and the rate of false alarms per hour cannot be concluded from the number of alarm windows.
+\item Because the calibration of the patient records is not specified, the generalization of the amplitude thresholds is limited.
+\item This analysis is for signal processing practice and is not a clinical evaluation or a replacement for a clinical diagnosis system.
+\end{itemize}
+
+\subsection{Final conclusion}
+
+The choice of a processing method must be consistent with the aim. To reduce noise, the amplitude and phase response and the preservation of the main ECG components are examined; for diagnosing arrhythmia, a correct feature extraction, the labeling and an independent evaluation between patients are fundamental. The 0.5--40~Hz filter effectively reduced the out-of-band power. The final arrhythmia detector, with the simple relative-power rule, completely separated the windows of the two classes in the development data, but it failed to identify 16 VFIB windows in the independent record \texttt{n\_426}. The defensible conclusion is therefore the usefulness of the selected feature on the development data together with the limitation of the method in generalizing between patients, not a general or clinical success in diagnosing arrhythmia.
+
+\section*{Sources and Origin of the Results}
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.4em,itemsep=0.4em]
+\item Lab manual of Experiment 5: \emph{ECG Signal Patterns and Methods for Detecting Cardiac Abnormalities}, Medical Signal and Image Processing Lab, Sharif University of Technology, file \texttt{lab\_5.pdf}.
+\item The data and annotation files accompanying the manual: \texttt{normal.mat}, \texttt{n\_*.mat} and \texttt{atr\_n*.txt}.
+\item The supplied code: \texttt{part1\_filtering.py}, \texttt{ecg\_core.py}, \texttt{part2\_arrhythmia.py} and \texttt{va\_detect.py}, and the computed outputs saved in the folder \path{python_solution/outputs}.
+\end{enumerate}

@@ -1,0 +1,236 @@
+\section{Part 2: Feature Extraction and Arrhythmia Detection}
+
+\begin{taskbox}[Part 2: introduction in the lab manual]
+In this part of the experiment, you will design a system for detecting ventricular arrhythmias. The abnormal ECG segments we use are taken from the MIT-BIH Malignant Ventricular Arrhythmia Database. Each file contains a 5-minute data segment from a different patient. The signals were sampled at 250 Hz and quantized to 12 bits. The ECG data of each patient are stored in a \texttt{.mat} file, and the description and interpretation of the beats of each record are stored in the \texttt{.txt} file with the corresponding number.
+\end{taskbox}
+
+\subsection{Making the windows and the reference labels}
+\begin{taskbox}
+\textbf{(c)} For each of the given signals, we want to determine the label provided by the expert for different time windows and use it as the true label (gold standard) in evaluating the methods. For this purpose we consider windows of length 10 seconds with 50\% overlap (5 seconds) (\texttt{new\_win}); for each signal the length of the vector of true labels will be 59. To determine the labels, we use the \texttt{.txt} file of each record: the intervals specified in the file are taken with their labels; the beginning and end of each window (\texttt{new\_win(1)} and \texttt{new\_win(end)}) are determined, and if both lie in one interval, the corresponding label is assigned to the window. Do this for the first record (\texttt{n\_422.mat}) and save the final sample number of each window. For example, the labels can be assigned as 1: Normal, 2: VFIB, 3: VT, 4: Noise, 0: None. If part of a window belongs to one state or abnormality and part to another, assign the label 0 to it.
+\end{taskbox}
+
+Ten five-minute recordings, each of 75000 samples, were processed with 10~s windows and 50\% overlap. As a result, the length of each window is 2500 samples, the step is 1250 samples, and the number of windows in each record is
+\begin{equation}
+N_w=\left\lfloor\frac{75000-2500}{1250}\right\rfloor+1=59.
+\end{equation}
+The label time is the end of the windows, i.e.\ $10, 15, \dots, 300$~s. The annotations were read from the files \texttt{atr\_n*.txt} and the sample-number column. A window receives a pure label only if no boundary between two annotated intervals lies inside it; otherwise it is named Mixed. This rule is used even when the rhythm names at the two ends are the same, so that the brief passage of a short intermediate rhythm is not hidden.
+
+\begin{table}[H]
+\centering
+\caption{Composition of the windows of the two development records; the other classes were not forcibly converted to Normal or VFIB.}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Record} & \textbf{N} & \textbf{VFIB} & \textbf{VT} & \textbf{NOD} & \textbf{Mixed} & \textbf{Total}\\
+\midrule
+n\_422 & 7  & 9  & 36 & 0  & 7 & 59\\
+n\_424 & 20 & 19 & 0  & 12 & 8 & 59\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As a result, the two-class matrix of \texttt{n\_422} is computed on only 16 pure N/VFIB windows, and that of \texttt{n\_424} on 39 windows, not on all 59 windows of each record. Such a separation is necessary for a fair comparison of the classification criteria.
+
+\subsection{Direct comparison of normal and ventricular fibrillation samples}
+\begin{taskbox}
+\textbf{(a)} To design your system, you must first determine criteria for distinguishing normal ECG from ventricular flutter/fibrillation. Choose one or more of the data files, read them with \texttt{load}, and examine the ECG signals. Each abnormal ECG segment contains a part for which the patient is ``normal''. Choose two or three pairs of data segments, where each pair contains a ``normal'' rhythm for that patient and a segment in which ventricular arrhythmia occurs. Analyze the frequency content of all the segments using \texttt{pwelch} and compare the normal and arrhythmia segments. Use your observations to propose a criterion for detecting ventricular arrhythmias from normal rhythms.\\
+\textbf{(b)} How do the ventricular arrhythmia segments differ from the normal segments in both the time and frequency domains? (Include the corresponding plots.)
+\end{taskbox}
+
+For each record of the development set, three pairs of normal and VFIB windows were compared in the time and frequency domains. In normal rhythm, the repeating structure of the beats and the narrower peaks are usually seen; in VFIB, the apparent order of the beats breaks down, and the share of some frequency bands changes. Nevertheless, the observed differences depend on the sensor, the patient and the recording conditions, and a global amplitude threshold cannot be concluded from them.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig06_n422_normal_vfib_pairs.png}
+\caption{Three N/VFIB window pairs of the record \texttt{n\_422}: the waveform and the Welch spectrum of each sample.}
+\label{fig:pairs422}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig07_n424_normal_vfib_pairs.png}
+\caption{Three corresponding pairs of the record \texttt{n\_424} and the variability of the apparent waveform among patients.}
+\label{fig:pairs424}
+\end{figure}
+
+\subsection{Frequency features}
+\begin{taskbox}
+\textbf{(d)} For the signal \texttt{n\_422}, only the detection of VFIB windows against Normal windows matters to us. We first want to examine the performance of the frequency features in classifying these two types of windows. From among the different frequency features, choose a few and compute them for all windows of the data (for example \texttt{bandpower} with different frequency ranges, \texttt{meanfreq}, \texttt{medfreq}).\\
+\textbf{(e)} For each of the features computed in part (d), plot the histogram of the feature for the two classes VFIB and Normal and compare them. Can the two classes be separated using these features? For each feature, choose a threshold for classifying the two classes.
+\end{taskbox}
+
+The spectrum of each window was computed with Welch's method, using a two-second Hann segment (500 samples), 50\% overlap and a frequency-point spacing of 0.5~Hz. Eight frequency features were extracted: four power ratios (0.5--3, 3--10, 10--40 and 2--8~Hz relative to the power of 0.5--40~Hz), the mean frequency, the median frequency, the dominant frequency and the normalized spectral entropy. For each window, the mean frequency is computed as
+\begin{equation}
+\bar f=\frac{\int_{0.5}^{40}f\,P(f)\,\mathrm{d}f}{\int_{0.5}^{40}P(f)\,\mathrm{d}f},
+\end{equation}
+and the spectral entropy, with $q_k=P_k/\sum_j P_j$, is defined as
+\begin{equation}
+H=-\frac{\sum_{k=1}^{K}q_k\ln(q_k)}{\ln K}.
+\end{equation}
+The distribution plots of each feature for the two classes, together with the candidate thresholds, are shown in the next figures.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig08_n422_frequency_feature_histograms.png}
+\caption{Histograms of the eight frequency features in \texttt{n\_422}, labeled by the two classes, with the training thresholds.}
+\label{fig:freqhist422}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig09_n424_frequency_feature_histograms.png}
+\caption{Distribution of the frequency features in \texttt{n\_424}; the difference of the thresholds from the first record is clear.}
+\label{fig:freqhist424}
+\end{figure}
+
+\subsection{Temporal and morphological features}
+\begin{taskbox}
+\textbf{(h)} In this part we want to examine the performance of morphological (shape-time) and statistical features in classifying VFIB and normal windows. From among them, choose a few and compute them for all windows of the data, for example the maximum amplitude, the minimum amplitude, the peak-to-peak value, the mean amplitude of the R peaks determined with \texttt{findpeaks} (local maxima and minima), the number of zero crossings, and the variance of the amplitudes.\\
+\textbf{(i)} For each of the features computed in part (h), plot the histogram of the feature for the two classes VFIB and Normal and compare them. Can the two classes be separated using this feature (these features)? For each feature, choose a threshold for classifying the two classes.
+\end{taskbox}
+
+After subtracting the mean of each window, seven temporal features were computed: the maximum, the minimum, the peak-to-peak value (the span from the maximum to the minimum), the sample variance, the zero-crossing rate, the Pearson kurtosis and the median amplitude of the peaks. For the last feature, only a copy of the signal filtered in the band 0.5--40~Hz was used, and the \texttt{find\_peaks} function was run on its absolute value with a minimum distance of 0.2~s and a prominence equal to 0.35 standard deviations. These peaks are instructional stand-ins for candidate peaks and, in VFIB, must not be taken as valid R waves. The features with a unit of amplitude are sensitive to the recording gain and to the differences between patients.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig10_n422_morphology_feature_histograms.png}
+\caption{Histograms of the waveform features in \texttt{n\_422} and the single-feature thresholds.}
+\label{fig:morphhist422}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig11_n424_morphology_feature_histograms.png}
+\caption{Histograms of the waveform features in \texttt{n\_424} and the shift of the amplitude ranges.}
+\label{fig:morphhist424}
+\end{figure}
+
+\subsection{Choosing single-threshold detectors}
+\begin{taskbox}
+\textbf{(f)} Based on the results of part (e), choose two effective features and, for each one, complete the function \texttt{va\_detect.m} and obtain the vector \texttt{alarm} (the detection output of the feature under examination). The windowing in \texttt{va\_detect.m} is similar to the windowing of part (c), so the vector \texttt{alarm} has a length similar to the vector of true labels of part (c).\\
+\textbf{(g)} For each of the features of part (f), form the two-class confusion matrix (considering VFIB as positive and Normal as negative) and compute the Accuracy, Sensitivity and Specificity measures. For the windows that have a label other than Normal and VFIB, what detection was made?\\
+\textbf{(j)}, \textbf{(k)} Do the same (parts (f) and (g)) for two features chosen from the morphological and statistical features of parts (h) and (i).
+\end{taskbox}
+
+For each feature, all the midpoints between the sorted unique values and two outer thresholds were evaluated. For each threshold, both directions, $x>\theta$ and $x\le\theta$, were evaluated; the aim was to maximize the Balanced Accuracy and, in a tie, the Accuracy, and then the standardized distance of the threshold from the neighboring sample values was used as the criterion. Two better features from the frequency group and two better features from the morphological group were selected for each record. Each feature formed an independent detector; the outputs of the two features were not combined.
+
+\begin{table}[H]
+\centering
+\caption{The four selected detectors for each record; the transfer criteria, with the rule kept unchanged, were computed on the opposite record.}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rlllrrr@{}}
+\toprule
+\textbf{Rec.} & \textbf{Feature} & \textbf{VFIB alarm if} & \textbf{Train acc.} & \textbf{Transf. acc.} & \textbf{Transf. sens.} & \textbf{Transf. spec.}\\
+\midrule
+422 & RelPower 0.5--3  & $x\le 0.13183$ & 100\% & 69.23\% & 36.84\% & 100\%\\
+422 & RelPower 3--10   & $x>0.68101$    & 100\% & 97.44\% & 94.74\% & 100\%\\
+422 & Maximum          & $x\le 379.6456$& 100\% & 71.79\% & 100\%   & 45\%\\
+422 & Kurtosis         & $x\le 3.99965$ & 100\% & 51.28\% & 100\%   & 5\%\\
+\midrule
+424 & RelPower 0.5--3  & $x\le 0.39605$ & 100\% & 68.75\% & 100\%   & 28.57\%\\
+424 & RelPower 3--10   & $x>0.57047$    & 100\% & 100\%   & 100\%   & 100\%\\
+424 & Peak-to-peak     & $x\le 324.5$   & 97.44\% & 43.75\% & 0\%   & 100\%\\
+424 & Mean candidate peak & $x>48.7706$ & 97.44\% & 56.25\% & 100\% & 0\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All the training accuracies in this table were obtained from testing the same samples that were used for determining the threshold; they are therefore resubstitution results, not an independent test. The strong difference of specificity or sensitivity in the transfer of some morphological features shows that the training separability alone is not a reliable criterion for model selection.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig12_n422_resubstitution_confusion_matrices.png}
+\caption{Training (resubstitution) confusion matrices of the four detectors of \texttt{n\_422}.}
+\label{fig:cm422}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig13_n424_resubstitution_confusion_matrices.png}
+\caption{Training (resubstitution) confusion matrices of the four detectors of \texttt{n\_424}.}
+\label{fig:cm424}
+\end{figure}
+
+\subsection{Comparison between records and final selection}
+\begin{taskbox}
+\textbf{(l)} Repeat parts (c) to (k) on the second record (\texttt{n\_424.mat}).\\
+\textbf{(m)} Compare the best detector obtained for the first record with the best detector obtained for the second record.
+\end{taskbox}
+
+The transfer $\texttt{n\_422}\to\texttt{n\_424}$ and the reverse were carried out without changing the feature name, the direction of the rule or the threshold. The two detectors named \texttt{best\_n\_422} and \texttt{best\_n\_424} have the best training performance according to the tie-breaking order, and both depend on the 0.5--3~Hz power ratio; the word ``best'' in these two names does not mean better generalization. The final selection was done separately: the eight selected rules were compared on the basis of the mean BA over the two development records and then of the worst BA, and the following rule was selected:
+\begin{equation}
+\widehat{y}=
+\begin{cases}
+\text{VFIB}, & \dfrac{B_{3:10}}{B_{0.5:40}}>0.5704726545,\\[6pt]
+\text{non-VFIB}, & \text{otherwise.}
+\end{cases}
+\end{equation}
+This threshold was obtained from the record \texttt{n\_424}, but both records 422 and 424 played a role in selecting the model. The two-class development matrices for 422 and 424 are $\begin{bmatrix}7&0\\0&9\end{bmatrix}$ and $\begin{bmatrix}20&0\\0&19\end{bmatrix}$, respectively; the accuracy of 100\% on these two records is therefore the \textbf{performance on the development set} and not an independent validation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig14_n422_labels_and_alarms.png}
+\caption{Reference labels and alarms in the record \texttt{n\_422}.}
+\label{fig:alarm422}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig15_n424_labels_and_alarms.png}
+\caption{Reference labels and alarms in the record \texttt{n\_424}.}
+\label{fig:alarm424}
+\end{figure}
+
+\subsection{Independent test on eight records and the behavior on the other rhythms}
+\begin{taskbox}
+\textbf{(n)} Apply the best detector obtained for the first record to the second record and examine the result. Do the same with the best detector obtained for the second record, and apply it to the first record.\\
+\textbf{(o)} From among the designed detectors, choose one detector as the best detector, apply it to at least one other of the signals, and examine the results. In particular, the last two files give you the opportunity to see whether your system produces a false alarm when there is a lot of noise but no ventricular arrhythmia. Does your detector produce false alarms, missed detections, or both? Under what conditions is your detector most prone to error?
+\end{taskbox}
+
+After freezing rule (7), the model was run again, without retuning, on eight other records. All the important results are reported in Table~5; ``alarm'' means the count of alarming windows and does not mean the number of independent cardiac events.
+
+\begin{table}[H]
+\centering
+\caption{The real result of the frozen model on independent records and on non-target rhythms.}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Record} & \textbf{Observed result}\\
+\midrule
+n\_418 & No alarm in 40 N windows; 4 alarms in 19 Mixed windows. The record has no pure VFL window.\\
+n\_421 & No alarm in 59 windows: N 22, NOISE 22 and Mixed 15.\\
+n\_423 & No alarm in 59 windows: N 7, NOISE 46 and Mixed 6.\\
+n\_425 & No alarm in 23 NOISE and 20 BI windows; an alarm in 2 of the 4 VT windows.\\
+n\_426 & Two-class matrix $\begin{bmatrix}20&0\\16&21\end{bmatrix}$: accuracy 71.93\%, sensitivity 56.76\% and specificity 100\%. 16 VFIB windows were missed.\\
+n\_429 & An alarm in each of the 7 VFL windows, no alarm in 40 BI windows and 7 alarms in 12 Mixed windows.\\
+n\_430 & All 6 VFIB windows were identified; of 13 VFL windows, 8 received an alarm; one alarm in 18 BI windows.\\
+n\_605 & No alarm in 51 NOISE windows; alarms in 2 of the 4 VT windows.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In the record \texttt{n\_426}, the low sensitivity shows that the relative-power pattern does not cover all ventricular fibrillation windows; on the other hand, the perfect specificity in the same record concerns only its 20 normal windows. For records that do not have both the N and VFIB classes, the binary accuracy alone is not a meaningful criterion. In the record \texttt{n\_430}, because of the absence of N windows, the binary specificity is not defined, although all 6 VFIB windows were identified.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig16_n426_frozen_detector.png}
+\caption{Output of the frozen model on \texttt{n\_426}: the presence of VFIB windows without an alarm reveals the limitation of generalizing a single rule.}
+\label{fig:n426}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig17_n429_frozen_detector.png}
+\caption{Behavior of the model on \texttt{n\_429}; the response to VFL is reported separately from the binary VFIB evaluation.}
+\label{fig:n429}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig18_n430_frozen_detector.png}
+\caption{Behavior of the model on \texttt{n\_430} and the combination of several different rhythms in one record.}
+\label{fig:n430}
+\end{figure}
+
+\subsection{Examination of noise and the alarm time}
+
+The records \texttt{n\_421} and \texttt{n\_423} are important for testing the sensitivity to noise. The final model gave no alarm in any of the 22 and 46 pure-noise windows of these two records. Nevertheless, this observation does not guarantee the stability of the model against all kinds of artifacts. The first output is obtained after 10~s, and the subsequent outputs at intervals of 5~s; the alarm time is therefore the end of the window, not the exact delay relative to the beginning of each event. To compute an event-based sensitivity, the overlapping alarms must be merged and their time distance to the start of the reference rhythm must be evaluated.

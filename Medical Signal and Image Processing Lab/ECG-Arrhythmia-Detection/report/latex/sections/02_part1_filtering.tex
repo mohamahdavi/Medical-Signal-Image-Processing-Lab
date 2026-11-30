@@ -1,0 +1,83 @@
+\section{Part 1: Noise Reduction and ECG Filtering}
+
+\begin{taskbox}[Part 1: introduction in the lab manual]
+The first data you will process were recorded from a healthy volunteer. The signal was amplified with a gain of 1000, filtered to include the frequencies between 0.1 Hz and 100 Hz, then sampled at 250 Hz and quantized to 16 bits with $V=5$~V. During the first four minutes of the recording, the subject was lying down and still. In the last minute, the subject periodically contracts the chest muscles so that noise is added to the recorded signal. The data are stored in \texttt{normal.mat}; the data matrix consists of two columns: a vector of time samples (in seconds) and a vector of the recorded ECG signal (in volts).
+\end{taskbox}
+
+\subsection{Data, selection of segments and initial observation}
+\begin{taskbox}
+\textbf{(a)} Consider a typical 5 to 10 second segment of the clean ECG data and examine its frequency content using the \texttt{pwelch} function. Also select a 5 to 10 second segment of the noisy data and examine its frequency content as well. Plotting the power spectrum in decibels may help. Note how the frequency content of the noisy signal differs from that of the clean signal.
+\end{taskbox}
+
+The file \texttt{normal.mat} contains the time and the voltage recorded with an amplification gain of 1000. The interval 30--40~s was examined as a relatively clean sample and 260--270~s as a sample contaminated with muscle activity. For deciding about the passband, the quiet set 0--240~s was also analyzed separately. Figure~\ref{fig:ecgfull} shows the whole recording.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig01_ecg_full_recording_raw_and_filtered.png}
+\caption{Overview of the whole ECG recording and the location of the quiet and noisy periods.}
+\label{fig:ecgfull}
+\end{figure}
+
+\subsection{Selecting the segment frequencies with Welch}
+
+The Welch estimate with a four-second Hann window (1000 samples) and 50\% overlap was computed, and the basic frequency spacing is 0.25~Hz. After removing the components below 0.5~Hz, 99\% of the spectral power in the range 0.5--100~Hz for the quiet period lies below 38.25~Hz. On this basis, the upper cutoff of 40~Hz was chosen to retain most of the power, and the lower cutoff of 0.5~Hz was considered with the aim of controlling the baseline wander. Choosing this band is a trade-off between noise removal and the possibility of changing the slow or fast components of the waveform.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig02_psd_conditions_and_cutoff_choice.png}
+\caption{The power spectral density of the different periods and the criterion for choosing the upper cutoff frequency of the filter.}
+\label{fig:ecgpsd}
+\end{figure}
+
+\subsection{Filter design and examination of its response}
+\begin{taskbox}
+\textbf{(b)} Design a band-pass filter to limit the frequency content of the signal. The filter must remove baseline fluctuations and reduce high-frequency noise. Choose the cutoff frequencies by observing the power spectrum, to determine the lower and upper cutoffs that preserve most of the energy in the signal (do not count the energy of the baseline noise as signal energy). There is no need to design filters with very sharp transition bands; in particular, be flexible in choosing the lower cutoff frequency. Compute the frequency response of your band-pass filter, and plot the impulse response of the filter and its frequency response (in decibels versus hertz).
+\end{taskbox}
+
+A Butterworth filter with an initial order of 4 was used which, after conversion to band-pass, gives a final filter of order 8. The SOS representation was used to reduce the numerical error. The maximum magnitude of the poles was about 0.99528, so all the poles are inside the unit circle. At the cutoff frequency, the response of the single-pass filter is approximately $-3.01$~dB, and the response of the forward--backward filter is about $-6.02$~dB. The impulse response and the frequency response are shown in the figure below.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig03_butterworth_impulse_and_magnitude_response.png}
+\caption{Impulse response and magnitude response of the Butterworth filter, in the causal and the forward--backward form.}
+\label{fig:ecgfilter}
+\end{figure}
+
+\subsection{Applying the filter, the power change and preserving the morphology}
+\begin{taskbox}
+\textbf{(c)} Show the performance of the designed filter by filtering the clean and noisy parts (each 5 to 10 seconds) of the ECG data. How much noise does your filter remove?
+\end{taskbox}
+
+The forward--backward filter was applied to the whole recording, and the time segments were then cut, so that the start of each segment does not by itself create a new transient. For the noisy segment, the standard deviation fell from 0.6373~V to 0.3323~V; the power above 40~Hz decreased by 98.99\% and the power below 0.5~Hz by 97.29\%. At the same time, even the in-band power of 0.5--40~Hz in this segment decreased by about 20.28\%; the claim of removing the noise without changing the useful signal is therefore not correct.
+
+\begin{table}[H]
+\centering
+\caption{Quantitative results of the filtering; the percentages were computed from the integral of the PSD before and after.}
+\small
+\begin{tabular}{@{}p{3.6cm}p{2.9cm}p{2.9cm}p{2.9cm}@{}}
+\toprule
+\textbf{Interval} & \textbf{Reduction of power below 0.5 Hz} & \textbf{Reduction of power above 40 Hz} & \textbf{Remaining in-band power}\\
+\midrule
+Clean, 30--40 s     & 96.70\% & 96.37\% & 98.78\%\\
+Noisy, 260--270 s   & 97.29\% & 98.99\% & 79.72\%\\
+Quiet, 0--240 s     & 97.53\% & 96.25\% & 97.93\%\\
+Muscle activity, 240--300 s & 97.63\% & 98.92\% & 68.71\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig04_raw_vs_filtered_clean_and_noisy.png}
+\caption{Comparison of the raw and the filtered signal in the clean and the noisy segment.}
+\label{fig:ecgrawfilt}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig05_morphology_causal_vs_zero_phase.png}
+\caption{Comparison of the details of the ECG morphology and the difference between the output of the causal filter and that of the forward--backward filter.}
+\label{fig:ecgmorph}
+\end{figure}
+
+The correlation coefficient between the raw and the filtered signal is about 0.9642 in the clean segment and 0.6032 in the noisy segment. The waveform shape is preserved relatively better in the quiet period; in the period of muscle activity, part of the ECG has a spectral overlap with the muscle. Since a clean ECG reference is not simultaneously available, the reduction of the out-of-band power is not a direct measurement of the real improvement of the SNR.

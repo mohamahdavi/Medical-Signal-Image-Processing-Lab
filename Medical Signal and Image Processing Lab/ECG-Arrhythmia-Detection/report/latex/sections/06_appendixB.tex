@@ -1,0 +1,8 @@
+\section*{Appendix B: Run Guide and Reproduction Files}
+\addcontentsline{toc}{section}{Appendix B: Run Guide and Reproduction Files}
+
+For reproduction, the libraries are installed from \texttt{requirements.txt}, and then, in the folder \texttt{python\_solution}, the following command is run:
+\begin{lstlisting}[language=bash]
+python -X utf8 run_all.py
+\end{lstlisting}
+Part 1 can be followed with \texttt{part1\_filtering.py}, Part 2 with \texttt{part2\_arrhythmia.py}, and the common functions with \texttt{ecg\_core.py}. The file \texttt{va\_detect.py} takes the frozen model on the input and returns the alarm output and the end times of the windows. All the outputs of this report were extracted from the saved files of the supplied package; no new test data and no independent retraining were used in preparing the report.
