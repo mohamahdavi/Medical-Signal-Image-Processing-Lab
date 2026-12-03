@@ -1,0 +1,58 @@
+\section{Discussion, Conclusions, and Reproducibility}
+
+\subsection{Methodological discussion}
+
+The contrast between the distributed MNE solution and the parametric single-dipole fit illustrates the central trade-off in EEG source imaging. Unweighted MNE makes no assumption about the number of active sources and computes a closed-form linear estimate in milliseconds, but its minimum-$L_2$-norm prior inherently penalizes deep and tangential sources whose lead-field columns have smaller norms. Consequently, MNE localized the superficial radial central dipole accurately ($0.000$~cm) while misplacing the tangential temporal and deep oblique sources by $6.481$~cm toward outer grid nodes---even though the forward-projected scalp potentials matched $m$ to within $0.17\%$ relative residual in all cases.
+
+Conversely, restricting the hypothesis space to a single dipole via variable projection and simulated annealing eliminated the underdeterminacy of the inverse problem and recovered all four source positions and orientations exactly. In practice, depth-weighted MNE (such as dSPM or sLORETA) reduces superficial bias in distributed imaging, whereas multi-dipole or beamforming methods are required when multiple cortical generators are active simultaneously.
+
+\subsection{Summary of results}
+
+\begin{table}[H]
+\centering
+\caption{Summary of outcomes across all parts of the lab manual.}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Part} & \textbf{Outcome}\\
+\midrule
+(a) and (b) & Generated $1317$ grid nodes at 1~cm resolution, computed the $21\times 3951$ gain matrix (rank 21), and plotted 3-D and top-view electrode coordinates (Figure~\ref{fig:grid}).\\
+(c) & Selected random radial dipole index $294$ at $(0.0, 4.0, 0.2)$~cm with unit orientation $(0.0000, 0.9988, 0.0499)$.\\
+(d) & Simulated 21-channel EEG traces using row~4 of \texttt{Interictal.mat} (Figure~\ref{fig:eegrandom}).\\
+(e) & Extracted four positive spike peaks ($1749, 5373, 8302, 9361$), averaged 7-sample windows to form $m \in \mathbb{R}^{21}$, and rendered 3-D scalp maps (Figures~\ref{fig:windows} and~\ref{fig:scalp3d}).\\
+(f)--(h) & Solved unweighted MNE ($\alpha = 3.0583396$); obtained $(0.0, 7.0, 0.2)$~cm with $3.000$~cm and $18.445^\circ$ errors on the random source.\\
+(i) & Compared central ($0.000$~cm, $0.013^\circ$), temporal ($6.481$~cm, $82.428^\circ$), and deep ($6.481$~cm, $57.814^\circ$) sources.\\
+(Bonus) & Solved single-dipole fit via simulated annealing ($6\times 2500$ steps) and exhaustive scan; recovered all four locations and orientations with $0.000$~cm error.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Reproducibility and source files}
+
+All simulations and figures are reproduced directly by running \texttt{solve\_hw6.py} (which requires only NumPy, SciPy, and Matplotlib, with random seed 42):
+\begin{lstlisting}[language=bash]
+python code/solve_hw6.py
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{Saved numerical outputs and source files in the repository.}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{File / Directory} & \textbf{Description}\\
+\midrule
+\texttt{report/results/forward\_model.mat, .npz} & \texttt{LocMat}, \texttt{GainMat}, 3-D electrode positions, and model parameters\\
+\texttt{report/results/case\_*.mat, .npz} & Source waveform, 21-channel EEG, windows, vector $m$, MNE, and single-dipole solutions\\
+\texttt{report/results/summary.csv}, \texttt{electrode\_means.csv} & Error metrics across all methods and 21-electrode mean potential vectors\\
+\texttt{report/results/spike\_peaks.csv}, \texttt{numerical\_results.json} & Peak indices, 7-sample window bounds, and complete numerical metadata\\
+\texttt{code/solve\_hw6.py}, \texttt{report/latex/} & Self-contained Python solver and modular English \LaTeX{} report source\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Sources and Origin of the Results}
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.4em,itemsep=0.4em]
+\item Lab manual of Experiment 6: \emph{EEG Brain Source Localization}, Medical Signal and Image Processing Lab, Sharif University of Technology, file \texttt{lab6.pdf}.
+\item Supplied data and reference MATLAB routines: \texttt{ElecPosXYZ.mat}, \texttt{ElecPatch.mat}, \texttt{Interictal.mat}, \texttt{ForwardModel\_3shell.m}, \texttt{Main.m}, and \texttt{Display\_Potential\_3D.m}.
+\item Numerical solver and saved output archives in \texttt{code/solve\_hw6.py} and \texttt{report/results/}.
+\end{enumerate}

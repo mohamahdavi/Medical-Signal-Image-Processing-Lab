@@ -1,0 +1,109 @@
+\section{EEG Signal Simulation and Processing}
+
+\begin{taskbox}[Lab manual: parts (d) and (e)]
+\textbf{(d)} Assign an interictal epileptic spike activity corresponding to one row of \texttt{Interictal.mat} to the selected dipole. Using the dipole orientation and the gain matrix, compute the generated potential at all 21 electrodes and plot the electrode potentials over time with each electrode's label beside its trace.\\
+\textbf{(e)} Identify the positive peak occurrence times of all spikes across the electrodes, take a 7-sample window centered on each spike peak, and compute the mean potential of every electrode across all windows. Save this vector and display the potential distribution across the scalp as a color map using \texttt{Display\_Potential\_3D.m}.
+\end{taskbox}
+
+\subsection{(d) Generating electrode potential time courses}
+
+Row~4 of \texttt{Interictal.mat} (1-based), which contains four prominent positive interictal spikes over $10{,}240$ samples, was assigned as the source time course $s(t)$ and held identical across all simulated scenarios:
+\begin{equation}
+q_i(t) = u\,s(t), \qquad V(t) = G_i q_i(t) = (G_i u)\,s(t),
+\end{equation}
+where $u \in \mathbb{R}^3$ is the unit dipole orientation and $G_i \in \mathbb{R}^{21\times 3}$ is the gain submatrix for node $i$. Multiplying $(G_i u)$ by $s(t)$ produced the $21 \times 10240$ scalp EEG matrix in a single vectorized step.
+
+\begin{notebox}
+All 21 traces in Figure~\ref{fig:eegrandom} are plotted on a shared amplitude scale with uniform vertical offsets so that relative amplitude attenuation and polarity reversals across electrodes remain visible. The starred channel indicates the positive-gain reference electrode used for spike peak detection.
+\end{notebox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{eeg_random.png}
+\caption{Simulated potentials at all 21 scalp electrodes versus sample index for the random radial source; dashed red vertical lines mark the four common spike peak times.}
+\label{fig:eegrandom}
+\end{figure}
+
+For the random source, electrode \texttt{T7} exhibits the largest positive directional gain ($2.0515$) and mean window potential ($25.7343$~a.u.). Inverted waveforms at contralateral or posterior electrodes with negative directional gain (such as \texttt{T8} at $-7.1241$~a.u.) reflect the spatial dipole projection rather than separate spike events.
+
+\subsection{(e) Positive peak extraction and window averaging}
+
+To preserve the true signed scalp topography across all channels, the electrode with the largest positive directional gain (\texttt{T7} in the random case) was used as the reference trace $v$. Positive peaks were detected via \texttt{find\_peaks} using a robust median and median absolute deviation (MAD) threshold with a minimum separation of 7 samples:
+\begin{equation}
+b = \operatorname{median}(v), \qquad
+\sigma_r = 1.4826\,\operatorname{median}(|v - b|), \qquad
+v[p] \ge b + 5\sigma_r.
+\end{equation}
+For \texttt{T7}, $b = 0.01554$~a.u. and $\sigma_r = 1.41871$~a.u. Every other positive-gain electrode yielded the exact same four peak indices. Around each peak $p_k$, a symmetric seven-sample epoch $[p_k - 3, \dots, p_k + 3]$ was extracted.
+
+\begin{table}[H]
+\centering
+\caption{Detected positive spike peaks and seven-sample averaging windows in the random source scenario.}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Spike} & \textbf{Peak sample} & \textbf{7-sample window} & \textbf{Reference peak (a.u.)} & \textbf{Source window mean (a.u.)}\\
+\midrule
+1 & 1749 & 1746--1752 & 28.1632 & 13.0107\\
+2 & 5373 & 5370--5376 & 25.4216 & 11.5744\\
+3 & 8302 & 8299--8305 & 26.8523 & 12.2893\\
+4 & 9361 & 9358--9364 & 29.3562 & 13.3020\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{02_spike_windows.png}
+\caption{Enlarged seven-sample windows around the four positive spike peaks on reference channel \texttt{T7}; central peak samples are marked by red dots.}
+\label{fig:windows}
+\end{figure}
+
+Averaging all $7K = 28$ samples synchronously across all channels produced the 21-element measurement vector $m$:
+\begin{equation}
+m_e = \frac{1}{7K} \sum_{k=1}^{K} \sum_{\tau=-3}^{3} V_e[p_k + \tau], \qquad K = 4,
+\end{equation}
+corresponding to a mean source amplitude of $12.544066$~a.u.
+
+\subsection{3-D scalp potential mapping and mean electrode potentials}
+
+The 3-D scalp surface was constructed from the 28 triangular faces in \texttt{ElecPatch.mat} with linear vertex potential interpolation, matching \texttt{Display\_Potential\_3D.m}. Warm red tones denote positive potentials and cool blue tones denote negative potentials.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{03_random_scalp_3d.png}
+\caption{3-D interpolated triangular scalp surface and top-view topographic potential map for the random radial dipole (color bar in a.u.).}
+\label{fig:scalp3d}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Mean spike-window potential $m_e$ (a.u.) across all 21 electrodes for the four simulated source scenarios.}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Electrode} & \textbf{Random} & \textbf{Central} & \textbf{Temporal} & \textbf{Deep}\\
+\midrule
+Fp1 & $0.062$  & $-3.979$  & $10.179$  & $11.479$\\
+Fp2 & $-4.820$ & $-3.979$  & $5.411$   & $7.224$\\
+F7  & $12.161$ & $-3.974$  & $17.609$  & $10.401$\\
+F3  & $4.523$  & $-0.698$  & $18.977$  & $9.082$\\
+Fz  & $-2.673$ & $3.252$   & $7.963$   & $4.747$\\
+F4  & $-5.710$ & $-0.698$  & $3.856$   & $-0.912$\\
+F8  & $-6.642$ & $-3.974$  & $2.390$   & $-1.675$\\
+T7  & $25.734$ & $-3.979$  & $0.000$   & $6.520$\\
+C3  & $9.927$  & $3.252$   & $0.000$   & $3.223$\\
+Cz  & $-2.551$ & $172.215$ & $0.000$   & $-4.612$\\
+C4  & $-6.273$ & $3.252$   & $0.000$   & $-11.541$\\
+T8  & $-7.124$ & $-3.979$  & $0.000$   & $-8.907$\\
+P7  & $12.161$ & $-3.974$  & $-17.609$ & $1.618$\\
+P3  & $4.523$  & $-0.698$  & $-18.977$ & $-2.223$\\
+Pz  & $-2.673$ & $3.252$   & $-7.963$  & $-7.909$\\
+P4  & $-5.710$ & $-0.698$  & $-3.856$  & $-11.960$\\
+P8  & $-6.642$ & $-3.974$  & $-2.390$  & $-10.471$\\
+O1  & $0.062$  & $-3.979$  & $-10.179$ & $-3.413$\\
+O2  & $-4.820$ & $-3.979$  & $-5.411$  & $-7.877$\\
+Oz  & $-2.981$ & $-4.173$  & $-7.174$  & $-5.418$\\
+Fpz & $-2.957$ & $-3.979$  & $7.471$   & $10.122$\\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,26 @@
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+\input{authors}
+
+\newcommand{\reportnumber}{Experiment 6}
+\newcommand{\reporttitle}{EEG Brain Source Localization}
+\newcommand{\reportsubtitle}{Three-Shell Spherical Head Model, MNE, and Single-Dipole Inverse Estimation}
+\newcommand{\reportshorttitle}{EEG Source Localization}
+
+\renewcommand{\reporttitlesize}{\fontsize{22}{27}\selectfont}
+\graphicspath{{figures/}}
+\hypersetup{pdftitle={Experiment 6: EEG Brain Source Localization},pdfauthor={\authorone, \authortwo}}
+
+\begin{document}
+\makereporttitle
+
+\input{sections/00_abstract}
+\input{sections/01_theory}
+\input{sections/02_part1_forward_model}
+\input{sections/03_part2_eeg_simulation}
+\input{sections/04_part3_mne_inverse}
+\input{sections/05_part4_source_comparison}
+\input{sections/06_part5_bonus_single_dipole}
+\input{sections/07_discussion}
+\input{sections/08_appendixA}
+\end{document}

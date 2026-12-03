@@ -1,0 +1,49 @@
+\section{Inverse Problem Solution via Minimum Norm Estimate (MNE)}
+
+\begin{taskbox}[Lab manual: parts (f), (g), and (h)]
+\textbf{(f)} Apply the MNE algorithm to the electrode potentials to solve the inverse problem.\\
+\textbf{(g)} Estimate the dipole source location by computing the estimated dipole moment magnitude at each grid location and selecting the dipole with the largest amplitude; also determine the estimated dipole orientation.\\
+\textbf{(h)} Using the results of part (g), compute the localization error and orientation error of the estimated dipole.
+\end{taskbox}
+
+\subsection{(f)--(h) Source location and orientation estimation}
+
+With 21 measurements and $3951$ unknown dipole moment components, the unweighted $L_2$-regularized MNE solution is
+\begin{equation}
+\hat{q} = \arg\min_{q} \left( \|m - Gq\|_2^2 + \alpha \|q\|_2^2 \right) = G^T (GG^T + \alpha I_{21})^{-1} m, \qquad
+\alpha = 10^{-3} \frac{\operatorname{tr}(GG^T)}{21}.
+\end{equation}
+Across all four scenarios, the fixed regularization parameter was $\alpha = 3.0583396$, and the $21\times 21$ linear system was solved directly via \texttt{numpy.linalg.solve} without explicit matrix inversion. At each grid node $i \in \{1,\dots,1317\}$, the dipole amplitude $a_i$, estimated source index $\hat{i}$, unit orientation $\hat{u}$, Euclidean localization error $e_r$, and angular orientation error $e_\theta$ were computed as
+\begin{align}
+a_i &= \|\hat{q}_i\|_2, &
+\hat{i} &= \arg\max_i a_i, &
+\hat{u} &= \frac{\hat{q}_{\hat{i}}}{a_{\hat{i}}}, \\
+e_r &= \|r_{\hat{i}} - r_i\|_2, &
+e_\theta &= \arccos(u^T \hat{u}) \times \frac{180}{\pi}.
+\end{align}
+
+\begin{table}[H]
+\centering
+\caption{Comparison between the true dipole and the MNE estimate in the random source scenario.}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Source} & \textbf{Grid index} & \textbf{Location (cm)} & \textbf{Unit orientation $(u_x, u_y, u_z)$}\\
+\midrule
+True & 294 & $(0.0, 4.0, 0.2)$ & $(0.0000, 0.9988, 0.0499)$\\
+MNE  & 297 & $(0.0, 7.0, 0.2)$ & $(0.0000, 0.9632, -0.2686)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the random source, the peak MNE amplitude is $0.116492$, the localization error is $e_r = 3.000$~cm (shifted radially outward toward the scalp surface along the $+y$ axis), and the orientation error is $e_\theta = 18.445^\circ$. Meanwhile, the relative potential residual $\|m - G\hat{q}\|_2 / \|m\|_2$ is only $0.1132\%$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{maps_random.png}
+\caption{Topographic scalp potential (left) and 3-D normalized MNE amplitude distribution with true and estimated dipole vectors (right) for the random source.}
+\label{fig:mapsrandom}
+\end{figure}
+
+\begin{notebox}
+A small reconstructed potential residual does not guarantee accurate spatial localization: because the inverse problem is underdetermined, unweighted MNE distributes current across multiple superficial nodes near the sensors to explain the measured potential with minimal $L_2$ norm.
+\end{notebox}

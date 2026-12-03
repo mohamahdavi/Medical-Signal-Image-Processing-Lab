@@ -1,0 +1,50 @@
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+In this experiment, the problem of localizing brain electrical sources from scalp potentials was investigated using a three-shell concentric spherical head model. With a spatial grid resolution of 1~cm, 1317 candidate dipole locations inside the inner sphere and a lead-field (gain) matrix of size $21\times 3951$ were computed. The interictal spike time course in row~4 of \texttt{Interictal.mat} was assigned to a simulated dipole, and the resulting potentials at 21 scalp electrodes were generated. After extracting four positive spike peaks and averaging seven-sample windows centered on each peak, the inverse problem was solved by the unweighted minimum norm estimate (MNE) and, in the bonus section, by a parametric single-dipole search via simulated annealing (verified against an exhaustive grid scan).
+
+For the random radial source at $(0.0, 4.0, 0.2)$~cm, MNE yielded a localization error of 3.00~cm and an orientation error of $18.45^\circ$. Comparing central, temporal, and deep sources showed that MNE recovers the superficial radial central source without spatial error ($0.000$~cm, $0.013^\circ$), whereas it shifts the tangential temporal and deep oblique sources by $6.481$~cm and rotates their estimated orientations by $82.43^\circ$ and $57.81^\circ$, respectively. Under noise-free conditions and the single-dipole assumption, the parametric search recovered the exact location and orientation of all four sources to machine precision.
+
+\subsection*{Aim and Data of the Experiment}
+
+The aim of this experiment is to construct the forward model mapping cortical current dipoles to scalp electrode potentials, simulate interictal spike activity, and reconstruct the source location and orientation from scalp measurements. All computations were performed in Python using the data files and MATLAB reference routines supplied with the lab manual; no external datasets or assumed sampling rates were introduced.
+
+\begin{table}[H]
+\centering
+\caption{Main files and dimensions of the examined data.}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{File} & \textbf{Content and dimensions}\\
+\midrule
+\texttt{ElecPosXYZ.mat} & Names and normalized 3-D coordinates of 21 scalp electrodes\\
+\texttt{ElecPatch.mat} & 28 triangular faces for 3-D scalp surface interpolation\\
+\texttt{Interictal.mat} & Interictal spike activity matrix ($20\times 10240$ samples)\\
+\texttt{ForwardModel\_3shell.m} & Three-shell spherical lead-field computation routine\\
+\texttt{Main.m}, \texttt{Display\_Potential\_3D.m} & Model parameter definitions and 3-D scalp potential display\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The radii of the brain, skull, and scalp shells from inside to outside are 8.0, 8.5, and 9.2~cm, respectively. The tissue conductivities and Berg approximation parameters ($\Lambda$ and $\mu$) were loaded directly from \texttt{Main.m}.
+
+\begin{table}[H]
+\centering
+\caption{Parameters of the three-shell spherical head model.}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Shell} & \textbf{$R$ (cm)} & \textbf{$\sigma$ (S/cm)} & \textbf{$\Lambda$} & \textbf{$\mu$}\\
+\midrule
+Brain & 8.0 & $0.0033$ & 0.5979 & 0.6342\\
+Skull & 8.5 & $8.25\times 10^{-5}$ & 0.2037 & 0.9364\\
+Scalp & 9.2 & $0.0033$ & 0.0237 & 1.0362\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{notebox}
+\textbf{Note on units and conventions:} Spatial coordinates are reported in centimeters (cm). For 3-D visualization, true electrode coordinates are scaled by the outer scalp radius of 9.2~cm, whereas the forward-model formula in \texttt{ForwardModel\_3shell.m} uses the inner radius of 8.0~cm for effective electrode coordinates; this convention was preserved exactly so that the numerical gain matrix matches the reference MATLAB code. Because neither a sampling frequency nor an amplitude calibration factor is specified in the \texttt{.mat} files, time is reported by 1-based sample index and signal amplitude in arbitrary units (a.u.).
+\end{notebox}
+
+\bigskip
+\tableofcontents
+\clearpage

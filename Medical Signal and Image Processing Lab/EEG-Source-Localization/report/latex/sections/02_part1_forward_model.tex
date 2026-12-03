@@ -1,0 +1,31 @@
+\section{Forward Model and Head Geometry}
+
+\begin{taskbox}[Lab manual: introduction and parts (a)--(c)]
+In this experiment, we solve the brain source localization problem using a three-shell spherical head model with radii of 8, 8.5, and 9.2~cm. Normalized electrode positions are given in \texttt{ElecPosXYZ.mat} and must be multiplied by the outer head radius to obtain exact coordinates. Dipole locations are distributed volumetrically inside the upper hemisphere (inner shell) with a desired grid resolution.\\
+\textbf{(a)} Using a resolution of 1~cm and \texttt{ForwardModel\_3shell.m}, generate all possible dipole locations, plot them in 3-D space, and compute and save the gain (lead-field) matrix.\\
+\textbf{(b)} On the figure from part (a), plot the electrode locations and write each electrode's label next to it.\\
+\textbf{(c)} Choose a random location for a single dipole with a radial orientation, and mark the dipole location on the figure from the previous part.
+\end{taskbox}
+
+\subsection{(a) and (b) Dipole grid, electrodes, and lead-field matrix}
+
+With a grid resolution of 1~cm, the vectorized Python implementation reproduces the exact memory ordering and inclusion rule of \texttt{ForwardModel\_3shell.m}:
+\begin{equation}
+x, y \in \{-8, -7, \dots, 8\}, \qquad
+z \in \{-0.8, 0.2, \dots, 7.2\}, \qquad
+x^2 + y^2 + z^2 < 8^2.
+\end{equation}
+Because the $z$-axis starts at $-0.1 R_1 = -0.8$~cm and uses a strict inequality ($r < 8$~cm), one horizontal slice slightly below the equatorial plane is included, yielding $N = 1317$ candidate grid points. The random dipole in part~(c) was drawn strictly from the upper hemisphere ($z \ge 0$).
+
+The coordinates were stored in \texttt{LocMat} ($3\times 1317$) and the lead-field matrix in \texttt{GainMat} ($21\times 3951$), where columns $3i{+}1$ to $3i{+}3$ correspond to the $x$, $y$, and $z$ moment components of dipole $i$. The gain matrix has full row rank ($\operatorname{rank}(G) = 21$), and cross-checking vectorized blocks against an independent scalar evaluation yielded a maximum absolute difference of $1.11 \times 10^{-16}$.
+
+\subsection{(c) Random dipole with radial orientation}
+
+Using random seed 42, grid point index $294$ (1-based) at $(0.0, 4.0, 0.2)$~cm was selected. Its unit radial orientation vector, obtained by normalizing the position vector, is $(0.0000, 0.9988, 0.0499)$, at a depth of $3.995$~cm beneath the inner spherical surface ($R_1 = 8.0$~cm).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{01_grid_electrodes.png}
+\caption{All 1317 candidate dipole positions, the 21 outer-scalp electrodes, and the simulated random radial dipole (red star and arrow). The right panel shows the top view (anterior up).}
+\label{fig:grid}
+\end{figure}

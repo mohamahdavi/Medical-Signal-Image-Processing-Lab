@@ -1,0 +1,152 @@
+\section{Comparison Across Source Locations and Orientations}
+
+\begin{taskbox}[Lab manual: part (i)]
+\textbf{(i)} Repeat parts (d) through (h) while varying the dipole location and orientation from part (c), and compare the results. Consider at least three scenarios: a dipole on the central cortex surface (inner shell), a dipole on the temporal cortex surface, and a deep dipole.
+\end{taskbox}
+
+To compare performance under controlled conditions, only the source location and unit orientation were varied across the three benchmark scenarios while keeping the temporal spike waveform $s(t)$, the 7-sample averaging windows, the 21 electrode positions, and the regularization parameter $\alpha = 3.0583396$ fixed.
+
+\subsection{Central cortex dipole (superficial radial)}
+
+The central cortical source was placed at grid index $1299$, $(0.0, 0.0, 7.2)$~cm ($0.800$~cm beneath the inner spherical boundary), with radial orientation $(0.0000, 0.0000, 1.0000)$. Reference channel \texttt{Cz} yielded the same four spike samples and mean source amplitude $12.544066$~a.u.
+
+\begin{table}[H]
+\centering
+\caption{Localization results for the central cortex radial dipole.}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Estimated location (cm)} & \textbf{Estimated MNE orientation} & \textbf{Location error (cm)} & \textbf{Orientation error (deg)}\\
+\midrule
+$(0.0, 0.0, 7.2)$ & $(-0.0002, 0.0000, 1.0000)$ & $0.000$ & $0.013$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{eeg_central.png}
+\caption{Simulated 21-channel EEG traces and common spike times for the central cortex dipole (\texttt{Cz} reference).}
+\label{fig:eegcentral}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{maps_central.png}
+\caption{Scalp potential topography and 3-D MNE amplitude distribution for the central cortex dipole.}
+\label{fig:mapscentral}
+\end{figure}
+
+Because the dipole sits directly beneath vertex electrode \texttt{Cz} with a purely radial orientation, it produces a sharply focal positive potential peak at \texttt{Cz} ($172.215$~a.u.). Consequently, the MNE amplitude maximum coincides exactly with the true source node ($e_r = 0.000$~cm, $e_\theta = 0.013^\circ$).
+
+\subsection{Temporal cortex dipole (superficial tangential)}
+
+The temporal cortical source was placed at grid index $860$, $(0.0, 7.0, 3.2)$~cm ($0.303$~cm beneath the inner surface), with tangential orientation $(1.0000, 0.0000, 0.0000)$ perpendicular to the position vector. Reference electrode \texttt{F3} yielded the same four spike samples.
+
+\begin{table}[H]
+\centering
+\caption{Localization results for the temporal cortex tangential dipole.}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Estimated location (cm)} & \textbf{Estimated MNE orientation} & \textbf{Location error (cm)} & \textbf{Orientation error (deg)}\\
+\midrule
+$(-5.0, 6.0, -0.8)$ & $(0.1318, -0.8588, -0.4951)$ & $6.481$ & $82.428$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{eeg_temporal.png}
+\caption{Simulated 21-channel EEG traces and common spike times for the temporal cortex tangential dipole (\texttt{F3} reference).}
+\label{fig:eegtemporal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{maps_temporal.png}
+\caption{Scalp potential topography and 3-D MNE amplitude distribution for the temporal cortex tangential dipole.}
+\label{fig:mapstemporal}
+\end{figure}
+
+The tangential orientation generates an antisymmetric dipolar scalp pattern with an anterior positive lobe (peaking at \texttt{F3}, $18.977$~a.u.) and a posterior negative lobe (peaking at \texttt{P3}, $-18.977$~a.u.), while midline/temporal electrodes along $x = 0$ (\texttt{T7}, \texttt{C3}, \texttt{Cz}, \texttt{C4}, \texttt{T8}) have zero potential. Despite the source's proximity to the inner shell, unweighted MNE places the amplitude maximum at node $31$, $(-5.0, 6.0, -0.8)$~cm, producing a $6.481$~cm location error and an $82.428^\circ$ angular error.
+
+\subsection{Deep dipole (oblique orientation)}
+
+The deep source was placed at grid index $497$, $(1.0, -1.0, 1.2)$~cm ($6.145$~cm beneath the inner shell), with oblique orientation $(0.6667, 0.6667, -0.3333)$ and reference electrode \texttt{Fp1}.
+
+\begin{table}[H]
+\centering
+\caption{Localization results for the deep oblique dipole.}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{Estimated location (cm)} & \textbf{Estimated MNE orientation} & \textbf{Location error (cm)} & \textbf{Orientation error (deg)}\\
+\midrule
+$(0.0, -6.0, 5.2)$ & $(0.1255, 0.1863, -0.9744)$ & $6.481$ & $57.814$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{eeg_deep.png}
+\caption{Simulated 21-channel EEG traces and common spike times for the deep oblique dipole (\texttt{Fp1} reference).}
+\label{fig:eegdeep}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{maps_deep.png}
+\caption{Scalp potential topography and 3-D MNE amplitude distribution for the deep oblique dipole.}
+\label{fig:mapsdeep}
+\end{figure}
+
+Because the source is located $6.145$~cm below the inner boundary, its scalp field spreads broadly across many electrodes with attenuated gain. Without depth weighting, MNE exhibits its classic superficial bias, projecting the peak estimate onto outer node $1137$ at $(0.0, -6.0, 5.2)$~cm ($e_r = 6.481$~cm, $e_\theta = 57.814^\circ$).
+
+\subsection{Summary comparison of MNE performance}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of MNE location and orientation errors across all four scenarios.}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Scenario} & \textbf{True location (cm)} & \textbf{MNE location (cm)} & \textbf{Location error (cm)} & \textbf{Orientation error (deg)}\\
+\midrule
+Random   & $(0.0, 4.0, 0.2)$  & $(0.0, 7.0, 0.2)$   & $3.000$ & $18.445$\\
+Central  & $(0.0, 0.0, 7.2)$  & $(0.0, 0.0, 7.2)$   & $0.000$ & $0.013$\\
+Temporal & $(0.0, 7.0, 3.2)$  & $(-5.0, 6.0, -0.8)$ & $6.481$ & $82.428$\\
+Deep     & $(1.0, -1.0, 1.2)$ & $(0.0, -6.0, 5.2)$  & $6.481$ & $57.814$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Peak estimated MNE dipole amplitude and relative potential residual across scenarios.}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Scenario} & \textbf{Estimated index} & \textbf{MNE peak amplitude} & \textbf{Relative potential residual (\%)}\\
+\midrule
+Random   & 297  & $0.116492$ & $0.1132$\\
+Central  & 1299 & $1.092361$ & $0.1700$\\
+Temporal & 31   & $0.080492$ & $0.0634$\\
+Deep     & 1137 & $0.035669$ & $0.0390$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{04_method_comparison.png}
+\caption{Comparison of localization and orientation errors between distributed MNE and the parametric single-dipole simulated annealing fit.}
+\label{fig:methodcomp}
+\end{figure}
+
+\begin{notebox}
+These results come from a noise-free simulation on a 1~cm grid with a matched forward operator. Differences across scenarios reflect the combined effect of source depth and dipole orientation (radial versus tangential/oblique), rather than depth alone.
+\end{notebox}
