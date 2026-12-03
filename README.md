@@ -6,7 +6,7 @@ Implementations, datasets, helper utilities and technical reports for the **Medi
 - **Instructor:** Marzieh Barakat
 - **Supervisor:** Mohammad Bagher Shamsollahi
 
-The laboratory covers time-frequency analysis of electrophysiological signals and blind source separation (BSS). It contrasts second-order decomposition (SVD/PCA) with fourth-order independent component analysis (`CoM2` and `JADE`) for artifact removal and non-invasive fetal ECG extraction. Every experiment comes with a full technical report in English, with its LaTeX source and figures.
+The laboratory covers time-frequency analysis of electrophysiological signals, blind source separation (contrasting second-order SVD/PCA with fourth-order `CoM2` and `JADE` ICA), evoked and oscillatory EEG patterns (P300 ERP, SSVEP, ERD/ERS), ECG noise filtering and ventricular arrhythmia detection, and three-shell spherical EEG brain source localization. Every experiment comes with a full technical report in English, complete with its LaTeX source and figures.
 
 ## Contents
 
@@ -15,6 +15,9 @@ The laboratory covers time-frequency analysis of electrophysiological signals an
 - [1. Biosignal time-frequency analysis](#1-biosignal-time-frequency-analysis)
 - [2. EEG denoising with ICA](#2-eeg-denoising-with-independent-component-analysis-ica)
 - [3. Maternal-fetal ECG separation (SVD vs. ICA)](#3-maternal-fetal-ecg-separation-svd-vs-ica)
+- [4. EEG patterns: P300 ERP, SSVEP, and ERD/ERS](#4-eeg-patterns-p300-erp-ssvep-and-erders)
+- [5. ECG filtering and ventricular arrhythmia detection](#5-ecg-filtering-and-ventricular-arrhythmia-detection)
+- [6. EEG brain source localization](#6-eeg-brain-source-localization)
 - [Reports](#reports)
 - [Prerequisites and usage](#prerequisites-and-usage)
 - [Data and course materials](#data-and-course-materials)
@@ -29,7 +32,9 @@ The laboratory covers time-frequency analysis of electrophysiological signals an
 | 1 | [Biosignal Time-Frequency Analysis](<Medical Signal and Image Processing Lab/Biosignal-Time-Frequency-Analysis>) | EEG, ECG, EOG, EMG | DFT, Welch PSD, STFT, anti-aliased downsampling | A 256 → 128 Hz reduction keeps r = 0.986 with the raw samples; 1963 ventricular beats labeled in MIT-BIH record 201 | [PDF](<Medical Signal and Image Processing Lab/Biosignal-Time-Frequency-Analysis/report/Report_EN.pdf>) |
 | 2 | [EEG Denoising with ICA](<Medical Signal and Image Processing Lab/EEG-Denoising-with-ICA>) | Simulated and real EEG | CoM2 ICA, component selection, RRMSE | RRMSE 1.778 → 0.715 at −5 dB and 5.623 → 2.084 at −15 dB | [PDF](<Medical Signal and Image Processing Lab/EEG-Denoising-with-ICA/report/Report_EN.pdf>) |
 | 3 | [Maternal-Fetal ECG Separation](<Medical Signal and Image Processing Lab/Maternal-Fetal-ECG-Separation-SVD-vs-ICA>) | Simulated abdominal ECG | SVD/PCA vs. JADE ICA | Fetal ECG correlation 0.675 (SVD) vs. 0.998 (ICA) | [PDF](<Medical Signal and Image Processing Lab/Maternal-Fetal-ECG-Separation-SVD-vs-ICA/report/Report_EN.pdf>) |
-| 4 | [EEG Patterns: ERP, SSVEP, ERD/ERS](<Medical Signal and Image Processing Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS>) | EEG | P300 averaging, SSVEP spectra, band power | Task description only; report to follow | n/a |
+| 4 | [EEG Patterns: ERP, SSVEP, ERD/ERS](<Medical Signal and Image Processing Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS>) | 1-, 6-, and 30-channel EEG | Synchronous averaging, Welch PSD, CCA, Chebyshev band power | N₀ = 1200 trials for P300 stability; 15/15 SSVEP trials identified via PSD & CCA; up to −47.19 % beta ERD at CPz | [PDF](<Medical Signal and Image Processing Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS/report/Report_EN.pdf>) |
+| 5 | [ECG Filtering & Ventricular Arrhythmia Detection](<Medical Signal and Image Processing Lab/ECG-Ventricular-Arrhythmia-Detection>) | Normal ECG & MIT-BIH malignant VA | Zero-phase Butterworth (0.5–40 Hz), Welch PSD, single-threshold detectors | 98.99 % noise power > 40 Hz removed; 100 % dev accuracy (`n_422`, `n_424`) vs. 71.93 % on independent `n_426` | [PDF](<Medical Signal and Image Processing Lab/ECG-Ventricular-Arrhythmia-Detection/report/Report_EN.pdf>) |
+| 6 | [EEG Brain Source Localization](<Medical Signal and Image Processing Lab/EEG-Source-Localization>) | 21-channel simulated interictal EEG | 3-shell spherical lead-field (21 × 3951), MNE, simulated annealing | MNE: 0.000 cm error on central radial source vs. 6.481 cm on temporal/deep; single-dipole SA recovers all 4 cases (0.000 cm) | [PDF](<Medical Signal and Image Processing Lab/EEG-Source-Localization/report/Report_EN.pdf>) |
 
 ---
 
@@ -86,11 +91,48 @@ Medical-Signal-Image-Processing-Lab/
     │       ├── Report_EN.pdf
     │       └── latex/
     │
-    └── EEG-Patterns-ERP-SSVEP-ERD-ERS/
-        └── TASK.md                           report to be added
+    ├── EEG-Patterns-ERP-SSVEP-ERD-ERS/
+    │   ├── TASK.md
+    │   ├── data/
+    │   │   ├── ERP_EEG.mat
+    │   │   ├── SSVEP_EEG.mat
+    │   │   └── FiveClass_EEG.mat
+    │   └── report/
+    │       ├── Report_EN.pdf
+    │       └── latex/
+    │
+    ├── ECG-Ventricular-Arrhythmia-Detection/
+    │   ├── TASK.md
+    │   ├── data/
+    │   │   ├── normal.mat
+    │   │   ├── n_418.mat ... n_605.mat
+    │   │   ├── atr_n*.txt
+    │   │   └── va_detect.m
+    │   └── report/
+    │       ├── Report_EN.pdf
+    │       └── latex/
+    │
+    └── EEG-Source-Localization/
+        ├── TASK.md
+        ├── code/                             standalone Python solver & report builder (Experiment 6 only)
+        │   ├── solve_hw6.py
+        │   ├── build_report.py
+        │   └── requirements.txt
+        ├── data/
+        │   ├── ElecPosXYZ.mat
+        │   ├── ElecPatch.mat
+        │   ├── Interictal.mat
+        │   ├── ForwardModel_3shell.m
+        │   ├── Display_Potential_3D.m
+        │   ├── Main.m
+        │   └── lab6.pdf
+        └── report/
+            ├── Report_EN.pdf
+            ├── latex/
+            └── results/                      saved .mat/.npz matrices, CSV summaries & figures
 ```
 
-Each `report/latex/` folder is self-contained (`main.tex`, `sections/`, `figures/`) and can be uploaded to Overleaf as it is.
+Each `report/latex/` folder is self-contained (`main.tex`, `preamble.tex`, `authors.tex`, `sections/`, `figures/`) and can be uploaded to Overleaf as it is.
 
 ---
 
@@ -227,6 +269,116 @@ The evaluation uses one simulated 10-s record, so it shows what each method does
 
 ---
 
+## 4. EEG patterns: P300 ERP, SSVEP, and ERD/ERS
+
+**Directory:** [`EEG-Patterns-ERP-SSVEP-ERD-ERS`](<Medical Signal and Image Processing Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS>) · **Task:** [`TASK.md`](<Medical Signal and Image Processing Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS/TASK.md>) · **Report:** [`Report_EN.pdf`](<Medical Signal and Image Processing Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS/report/Report_EN.pdf>)
+
+**Objective:** match each electrophysiological brain response to its appropriate signal-processing paradigm—synchronous time-domain averaging for phase-locked P300 ERPs, harmonic-aware spectral estimation and CCA for SSVEP, and trial-wise squared band power for non-phase-locked ERD/ERS.
+
+### Part 1: P300 event-related potential (`ERP_EEG.mat`)
+
+Single-channel (`Pz`) visual oddball recording: 2,550 trials, 240 samples per trial (1.0 s post-stimulus at f<sub>s</sub> = 240 Hz).
+
+- Across all 2,550 trials, the dominant positive P300 peak in 200–600 ms has amplitude 1.6785 a.u. at 283.33 ms.
+- Applying a two-part operational waveform-stability criterion across 100-trial checkpoints (amplitude fluctuation range ≤ 10 % of local median and median successive RMS difference ≤ 1 % of peak amplitude for three consecutive checkpoints) selects **N₀ = 1,200 trials** (RMS difference 0.1660 and correlation r = 0.9872 relative to the 2,550-trial average; tightening the amplitude tolerance to 5 % raises N₀ to 1,900, while relaxing it to 15 % lowers N₀ to 700).
+
+### Part 2: steady-state visual evoked potential (`SSVEP_EEG.mat`)
+
+Six posterior/parietal channels (`Pz`, `Oz`, `P7`, `P8`, `O1`, `O2`) at f<sub>s</sub> = 250 Hz across 15 five-second trials covering five target frequencies (6.5, 7.35, 8.3, 9.6, and 11.61 Hz; three trials each), pre-filtered with a zero-phase 1–40 Hz Butterworth band-pass filter.
+
+- Searching blindly for the global Welch PSD maximum in 5–40 Hz picks the **second harmonic** in 8 of 15 trials (all three 6.5 Hz and 7.35 Hz trials, plus two of three 8.3 Hz trials).
+- Evaluating power across the permitted fundamental frequencies and running multi-channel **Canonical Correlation Analysis (CCA)** with fundamental, second, and third harmonic sine/cosine references both classify **15 / 15 trials** accurately.
+
+### Part 3: event-related desynchronization / synchronization (`FiveClass_EEG.mat`)
+
+Thirty 10-20 channels at f<sub>s</sub> = 256 Hz across 200 ten-second trials (40 trials per class; cue at t = 3 s), filtered causally with 4th-order Chebyshev Type I filters (1 dB ripple), squared per trial, averaged per class, and smoothed with a 200-sample rectangular window (`ones(1,200)/sqrt(200)`). Mean percentage power change at **`CPz`** over 3.5–9.5 s relative to the 0.5–2.5 s baseline:
+
+| Mental task class | Delta (1–4 Hz) | Theta (4–8 Hz) | Alpha (8–13 Hz) | Beta (13–30 Hz) |
+|-------------------|----------------|----------------|-----------------|-----------------|
+| Word generation | −11.10 % | −31.15 % | −44.96 % | −47.19 % |
+| Mental subtraction | −29.26 % | −31.75 % | −31.93 % | −44.45 % |
+| Navigation | −32.06 % | −39.87 % | −30.93 % | −27.53 % |
+| Hand movement imagery | −17.07 % | −15.59 % | −11.50 % | −8.46 % |
+| Foot movement imagery | +3.18 % | +1.81 % | −1.86 % | −4.53 % |
+
+<p align="center">
+<img src="Medical%20Signal%20and%20Image%20Processing%20Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS/report/latex/figures/fig05_comparison_of_five_averages.png" width="48%" alt="Comparison of five P300 synchronous averages">
+<img src="Medical%20Signal%20and%20Image%20Processing%20Lab/EEG-Patterns-ERP-SSVEP-ERD-ERS/report/latex/figures/fig14_relative_trend_four_bands.png" width="48%" alt="Relative ERD/ERS power trends across four bands at CPz">
+</p>
+
+---
+
+## 5. ECG filtering and ventricular arrhythmia detection
+
+**Directory:** [`ECG-Ventricular-Arrhythmia-Detection`](<Medical Signal and Image Processing Lab/ECG-Ventricular-Arrhythmia-Detection>) · **Task:** [`TASK.md`](<Medical Signal and Image Processing Lab/ECG-Ventricular-Arrhythmia-Detection/TASK.md>) · **Report:** [`Report_EN.pdf`](<Medical Signal and Image Processing Lab/ECG-Ventricular-Arrhythmia-Detection/report/Report_EN.pdf>)
+
+**Objective:** design a band-pass filter to attenuate baseline wander and muscle noise in resting/active ECG, and develop and independently validate a window-based ventricular fibrillation (VFIB) alarm rule on records from the MIT-BIH Malignant Ventricular Arrhythmia Database.
+
+### Part 1: zero-phase Butterworth ECG filtering (`normal.mat`)
+
+Recording at f<sub>s</sub> = 250 Hz (300.4 s; supine rest during 0–240 s, periodic chest-muscle contractions during 240–300 s). Based on Welch PSD analysis (4-s Hann window, 50 % overlap), an 8th-order zero-phase (`sosfiltfilt`) Butterworth band-pass filter with cutoffs **0.5–40 Hz** was applied:
+
+| Segment | Power reduction < 0.5 Hz | Power reduction > 40 Hz | Remaining in-band power (0.5–40 Hz) |
+|---------|--------------------------|--------------------------|-------------------------------------|
+| Clean (30–40 s) | 96.70 % | 96.37 % | 98.78 % |
+| Noisy (260–270 s) | 97.29 % | 98.99 % | 79.72 % |
+| Full quiet period (0–240 s) | 97.53 % | 96.25 % | 97.93 % |
+| Full muscle-activity period (240–300 s) | 97.63 % | 98.92 % | 68.71 % |
+
+### Part 2: ventricular fibrillation detection (`n_*.mat`, `atr_n*.txt`)
+
+Ten 5-minute recordings (75,000 samples each at 250 Hz) were segmented into **590 ten-second windows** (59 per record, 50 % overlap). Eight frequency features and seven time/morphological features were evaluated on development records `n_422` and `n_424`, keeping non-target rhythms (`VT`, `VFL`, `BI`, `NOD`, `NOISE`, `Mixed`) separate from pure `N` vs. `VFIB` evaluation.
+
+- **Selected alarm rule:** relative power ratio R<sub>3:10</sub> = P(3–10 Hz) / P(0.5–40 Hz) > **0.570473** (whereas amplitude thresholds failed under inter-patient gain shifts).
+- **Development vs. independent test performance:**
+
+| Record | Role | Pure N / VFIB windows | Accuracy | Sensitivity | Specificity | Behavior on non-target / noisy windows |
+|--------|------|-----------------------|----------|-------------|-------------|----------------------------------------|
+| `n_422` | Development | 7 N / 9 VFIB | 100.00 % | 100.00 % | 100.00 % | Alarms on VT/Mixed windows reported separately |
+| `n_424` | Development | 20 N / 19 VFIB | 100.00 % | 100.00 % | 100.00 % | 0 false alarms on 12 `NOD` windows |
+| `n_426` | Independent test | 20 N / 37 VFIB | 71.93 % | 56.76 % | 100.00 % | 16 VFIB windows missed; 0 false alarms on N |
+| `n_421`, `n_423` | Noise stress test | 22 N & 7 N | — | — | 100.00 % | **0 false alarms** across 22 and 46 pure `NOISE` windows |
+| `n_429`, `n_430` | VFL / VFIB test | 0 N / 6 VFIB (`n_430`) | — | 100.00 % (`n_430`) | — | Triggers on 7/7 VFL (`n_429`) and 8/13 VFL (`n_430`) |
+
+<p align="center">
+<img src="Medical%20Signal%20and%20Image%20Processing%20Lab/ECG-Ventricular-Arrhythmia-Detection/report/latex/figures/fig04_raw_vs_filtered_clean_and_noisy.png" width="48%" alt="Raw vs. filtered ECG in clean and noisy segments">
+<img src="Medical%20Signal%20and%20Image%20Processing%20Lab/ECG-Ventricular-Arrhythmia-Detection/report/latex/figures/fig16_n426_frozen_detector.png" width="48%" alt="Frozen VFIB detector output on independent record n_426">
+</p>
+
+---
+
+## 6. EEG brain source localization
+
+**Directory:** [`EEG-Source-Localization`](<Medical Signal and Image Processing Lab/EEG-Source-Localization>) · **Task:** [`TASK.md`](<Medical Signal and Image Processing Lab/EEG-Source-Localization/TASK.md>) · **Code:** [`code/solve_hw6.py`](<Medical Signal and Image Processing Lab/EEG-Source-Localization/code/solve_hw6.py>) · **Report:** [`Report_EN.pdf`](<Medical Signal and Image Processing Lab/EEG-Source-Localization/report/Report_EN.pdf>)
+
+**Objective:** construct the three-shell concentric spherical lead-field matrix, simulate interictal spike potentials across 21 scalp electrodes, and compare distributed Minimum Norm Estimation (MNE) against a parametric single-dipole inverse search across superficial radial, tangential, and deep source geometries.
+
+### Forward model and spike simulation
+
+- **Three-shell head model:** brain, skull, and scalp radii R = [8.0, 8.5, 9.2] cm, conductivities σ = [0.0033, 8.25×10⁻⁵, 0.0033] S/cm, and Berg parameters Λ = [0.5979, 0.2037, 0.0237], μ = [0.6342, 0.9364, 1.0362].
+- **Source grid:** 1 cm resolution inside r < 8 cm yields **1,317 candidate dipole positions** (`LocMat`: 3 × 1317) and a full-rank **21 × 3951** lead-field matrix (`GainMat`, rank 21; verified against scalar algebra to 1.11 × 10⁻¹⁶).
+- **Measurement vector:** row 4 of `Interictal.mat` (10,240 samples) exhibits four prominent positive spikes at samples **1749, 5373, 8302, and 9361** (MAD threshold = 5). Averaging 7-sample windows (`[p − 3, p + 3]`) across all 21 channels yields the 21-element vector **m**.
+
+### Inverse localization: MNE vs. single-dipole simulated annealing
+
+Unweighted MNE (α = 10⁻³ tr(GGᵀ)/21 = 3.0583396) versus variable-projection single-dipole simulated annealing (6 restarts × 2,500 steps, verified by exhaustive scan over all 1,317 nodes):
+
+| Scenario | True position (cm) | Orientation | MNE estimate (cm) | MNE location error | MNE angle error | Single-dipole (SA) error |
+|----------|--------------------|-------------|-------------------|--------------------|-----------------|--------------------------|
+| Random | `(0.0, 4.0, 0.2)` | Radial | `(0.0, 7.0, 0.2)` | 3.000 cm | 18.445° | 0.000 cm, 0.000° |
+| Central cortex | `(0.0, 0.0, 7.2)` | Radial | `(0.0, 0.0, 7.2)` | 0.000 cm | 0.013° | 0.000 cm, 0.000° |
+| Temporal cortex | `(0.0, 7.0, 3.2)` | Tangential | `(-5.0, 6.0, -0.8)` | 6.481 cm | 82.428° | 0.000 cm, 0.000° |
+| Deep source | `(1.0, -1.0, 1.2)` | Oblique | `(0.0, -6.0, 5.2)` | 6.481 cm | 57.814° | 0.000 cm, 0.000° |
+
+> Without depth weighting, MNE localizes the superficial radial central source directly beneath `Cz` with zero spatial error, but shifts tangential and deep dipoles by 6.481 cm toward outer grid nodes despite keeping relative potential residuals below 0.17 %. Under noise-free single-dipole conditions, simulated annealing recovers all four true grid nodes and orientations to machine precision (SSE ≤ 7.64 × 10⁻²⁷).
+
+<p align="center">
+<img src="Medical%20Signal%20and%20Image%20Processing%20Lab/EEG-Source-Localization/report/latex/figures/maps_random.png" width="48%" alt="Scalp topography and MNE distribution for the random dipole">
+<img src="Medical%20Signal%20and%20Image%20Processing%20Lab/EEG-Source-Localization/report/latex/figures/04_method_comparison.png" width="48%" alt="Location and orientation error comparison: MNE vs. single-dipole SA">
+</p>
+
+---
+
 ## Reports
 
 Each experiment has an English report (`report/Report_EN.pdf`) with every figure, table and equation of the original Persian report, plus the translated task statement above each answer. The LaTeX source is in `report/latex/`:
@@ -240,22 +392,29 @@ pdflatex main.tex && pdflatex main.tex
 
 ## Prerequisites and usage
 
-### MATLAB (Experiments 1 and 2, helper utilities in Experiment 3)
+### MATLAB (Experiments 1, 2, and 5; helper utilities in Experiments 3 and 6)
 
 - MATLAB R2018b or newer (the reports were produced with R2025b) and the **Signal Processing Toolbox**.
-- Add the experiment's `data/` directory to the path with `addpath('...')`, load the `.mat` or `.dat` files, and call the supplied functions (`disp_eeg.m`, `COM2R.m`, `plottopomap.m`, `plotEEG.m`, `jade.m`, `ica.m`, `plot3ch.m`, `plot3dv.m`) with the windowing and decomposition parameters documented in each report.
+- Add the experiment's `data/` directory to the path with `addpath('...')`, load the `.mat` or `.dat` files, and call the supplied functions (`disp_eeg.m`, `COM2R.m`, `plottopomap.m`, `plotEEG.m`, `jade.m`, `ica.m`, `plot3ch.m`, `plot3dv.m`, `va_detect.m`, `ForwardModel_3shell.m`, `Display_Potential_3D.m`) with the parameters documented in each report.
 
-### Python (Experiment 3 analysis pipeline)
+### Python (Experiments 3–5 analyses and Experiment 6 standalone `code/` pipeline)
 
 - Python 3.10+ (tested on 3.14.0) with `numpy` (>= 2.0), `scipy` (>= 1.14) and `matplotlib` (>= 3.9).
-- Load `X.dat` and `fecg2.dat` with `numpy.loadtxt`, subtract the channel means, run the economy SVD (`numpy.linalg.svd(..., full_matrices=False)`) and JADE ICA, and compute the channel-wise correlation and the scale-aligned NRMSE/SNR against `fecg2.dat`.
+- **Experiment 6 (`code/`):** install dependencies and regenerate all numerical outputs (`.mat`, `.npz`, `.csv`, `.json`) and figures in `report/results/` directly from the `EEG-Source-Localization/` folder:
+
+```bash
+cd "Medical Signal and Image Processing Lab/EEG-Source-Localization"
+python -m pip install -r code/requirements.txt
+python code/solve_hw6.py
+```
 
 ## Data and course materials
 
-The datasets and helper functions in each `data/` folder were supplied by the course staff of Sharif University of Technology and remain the property of their original authors. Two of the datasets come from public PhysioNet databases:
+The datasets and helper functions in each `data/` folder were supplied by the course staff of Sharif University of Technology and remain the property of their original authors. Several datasets come from public PhysioNet databases:
 
 - MIT-BIH Arrhythmia Database (record 201): <https://physionet.org/content/mitdb/>
 - PhysioNet EMG Examples Database: <https://archive.physionet.org/physiobank/database/emgdb>
+- MIT-BIH Malignant Ventricular Arrhythmia Database (`n_418`–`n_605`): <https://physionet.org/content/vfdb/>
 
 The `TASK.md` files are English translations of the lab manuals, included to document each experiment.
 
